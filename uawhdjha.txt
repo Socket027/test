@@ -1,0 +1,3136 @@
+—-------------------------------------------------------------
+Takaki sugeno 
+import numpy as np
+
+
+def tri(x, a, b, c):
+
+
+    if a == b:  # left shoulder
+        if x <= b:
+            return 1
+        elif x >= c:
+            return 0
+        else:
+            return (c - x) / (c - b)
+
+
+    if b == c:  # right shoulder
+        if x >= b:
+            return 1
+        elif x <= a:
+            return 0
+        else:
+            return (x - a) / (b - a)
+
+
+    if x <= a or x >= c:
+        return 0
+    elif x == b:
+        return 1
+    elif x < b:
+        return (x - a) / (b - a)
+    else:
+        return (c - x) / (c - b)
+
+
+def flc(i2, i1):
+    vn=tri(i2,0.1,0.1,0.8)
+    nr = tri(i2, 0.1, 0.8, 1.5)
+    fr= tri(i2, 0.8, 1.5, 2.2)
+    vf= tri(i2, 1.5, 2.2, 2.2)
+
+
+    lt=tri(i1, -90, -90, -45)
+    al=tri(i1, -90, -45, 0)
+    aa = tri(i1, -45, 0, 45)
+    ar= tri(i1, 0, 45, 90)
+    rt = tri(i1, 45, 90, 90)
+
+
+    wf = 0
+    w = 0  
+    distance = [vn, nr, fr, vf]
+    angle = [lt, al, aa, ar, rt]
+    for d in distance:
+        for a in angle:
+            weight = d * a
+            if weight == 0:
+                continue
+            f = (4 - 3*i2) * i1
+            wf += weight * f
+            w += weight
+
+
+    if w == 0:
+        return 0
+    y = wf / w
+    return y
+i1 = float(input("Enter Angle (i1): "))
+i2 = float(input("Enter Distance (i2): "))
+
+
+y = flc(i2, i1)
+
+
+print("Output:", y)
+
+
+—--------------------------------------------------------------------
+
+
+
+
+Mamdani
+
+
+import numpy as np
+
+
+def tri(x, a, b, c):
+
+
+    if a == b:
+        if x <= b:
+            return 1
+        elif x >= c:
+            return 0
+        else:
+            return (c - x) / (c - b)
+
+
+    if b == c:
+        if x >= b:
+            return 1
+        elif x <= a:
+            return 0
+        else:
+            return (x - a) / (b - a)
+
+
+    if x <= a or x >= c:
+        return 0
+    elif x == b:
+        return 1
+    elif x < b:
+        return (x - a) / (b - a)
+    else:
+        return (c - x) / (c - b)
+
+
+
+
+def flc(I2, I1):
+
+
+    vn = tri(I2,0.1,0.1,0.8)
+    nr = tri(I2,0.1,0.8,1.5)
+    fr = tri(I2,0.8,1.5,2.2)
+    vf = tri(I2,1.5,2.2,2.2)
+
+
+    lt = tri(I1,-90,-90,-45)
+    al = tri(I1,-90,-45,0)
+    aa = tri(I1,-45,0,45)
+    ar = tri(I1,0,45,90)
+    rt = tri(I1,45,90,90)
+
+
+    distance = [vn, nr, fr, vf]
+    angle = [lt, al, aa, ar, rt]
+
+
+    oangle = [-90, -45, 0, 45, 90]
+
+
+    wf = 0
+    w = 0
+
+
+    for d in distance:
+        for a in angle:
+            weight = min(d, a)
+            for i in range(len(oangle)):
+                oangle[i]=max(weight,oangle[i])
+            if weight == 0:
+                continue
+            for o in oangle:
+                wf += weight*o
+                w += weight
+
+
+    if w == 0:
+        return 0
+
+
+    y = wf / w
+    return y
+
+
+
+
+I1 = float(input("Enter Angle (I1): "))
+I2 = float(input("Enter Distance (I2): "))
+
+
+y = round(flc(I2, I1),3)
+if y >= 0 and y <= 45:
+    print("Ahead, Ahead Right")
+
+
+elif y <= 0 and y >= -45:
+    print("Ahead, Ahead Left")
+
+
+elif y >= 45:
+    print("Right Turn")
+
+
+elif y <= -45:
+    print("Left Turn")
+
+
+
+
+print("Output:", y)
+—---------------------------------------------------------------------------------
+Crossover
+
+
+import random
+def single_point():
+    p1=[1,0,1,1,0,0,1,0]
+    p2=[1,0,1,0,1,1,0,0]
+    n=len(p1)
+    k=random.randint(2,n-1)
+    c1=[0]*n
+    c2=[0]*n
+    for i in range(k):
+        c1[i]=p1[i]
+        c2[i]=p2[i]
+    for i in range(k,n):
+        c1[i]=p2[i]
+        c2[i]=p1[i]
+    res=[]
+    res.append(c1)
+    res.append(c2)
+    return res
+def multi_point():
+    p1=[1,0,1,1,0,0,1,0]
+    p2=[1,0,1,0,1,1,0,0]
+    n=len(p1)
+    k1=random.randint(2,(n//2)-1)
+    k2=random.randint((n//2)-1,n-1)
+    c1=[0]*n
+    c2=[0]*n
+    for i in range(k1):
+        c1[i]=p2[i]
+        c2[i]=p1[i]
+    for i in range(k1,k2):
+        c1[i]=p1[i]
+        c2[i]=p2[i]
+    for i in range(k2,n):
+        c1[i]=p2[i]
+        c2[i]=p1[i]
+    res=[]
+    res.append(c1)
+    res.append(c2)
+    return res
+
+
+
+
+def uniform():
+    p1=[1,0,1,1,0,0,1,0]
+    p2=[1,1,1,0,1,1,0,0]
+    n=len(p1)
+    mask=[1,0,0,1,0,0,1,0]
+    c1=[0]*n
+    c2=[0]*n
+    for i in range(n):
+        if mask[i]==1:
+            c1[i]=p1[i]
+        else:
+            c1[i]=p2[i]
+    for i in range(n):
+        if mask[i]==0:
+            c2[i]=p2[i]
+        else:
+            c2[i]=p1[i]
+    res=[]
+    res.append(c1)
+    res.append(c2)
+    return res
+
+
+
+
+def single_point_cross():
+    p1=[2,6,8,3,1,5,4,7]
+    p2=[3,2,6,5,4,1,8,7]
+    n=len(p1)
+    k=random.randint(2,n-1)
+    c1=[0]*k
+    c2=[0]*k
+    for i in range(k):
+        c1[i]=p1[i]
+        c2[i]=p2[i]
+    for i in range(n):
+        if p2[i] not in c1:
+            c1.append(p2[i])
+        if p1[i] not in c2:
+            c2.append(p1[i])
+    res=[]
+    res.append(c1)
+    res.append(c2)
+    return res  
+
+
+def two_point_cross():
+    p1=[2,6,8,3,1,5,4,7]
+    p2=[3,2,6,5,4,1,8,7]
+    n=len(p1)
+    k1=random.randint(2,(n//2)-1)
+    k2=random.randint((n//2)-1,n-1)
+    c1=[0]*n
+    c2=[0]*n
+    for i in range(k1, k2):
+        c1[i] = p1[i]
+        c2[i] = p2[i]
+    pos = k2
+    for i in range(n):
+        val = p2[(k2 + i) % n]
+        if val not in c1:
+            if pos >= n:
+                pos = 0
+            c1[pos] = val
+            pos += 1
+    pos = k2
+    for i in range(n):
+        val = p1[(k2 + i) % n]
+        if val not in c2:
+            if pos >= n:
+                pos = 0
+            c2[pos] = val
+            pos += 1
+    res=[]
+    res.append(c1)
+    res.append(c2)
+    return res
+
+
+def linear_cross():
+    # p1=[round(random.random()%10)]*8
+    # p2=[round(random.random()%10)]*8
+    p1=[random.randint(1,10)]*8
+    p2=[random.randint(1,10)]*8
+    n=len(p1)
+    alpha=[round(random.random())]*8
+    beta=[round(random.random())]*8
+    c1=[0]*n
+    c2=[0]*n
+    for i in range(n):
+        c1[i]=(alpha[i]*p1[i])+(beta[i]*p2[i])
+    res=[]
+    res.append(c1)
+    return res
+
+
+print("Enter 1 for Single point crossover(Binary coded).")
+print("Enter 2 for Multi point crossover(Binary coded).")
+print("Enter 3 for Uniform crossover(Binary coded).")
+print("Enter 4 for Single point crossover(Ordered).")
+print("Enter 5 for Two crossover(Ordered).")
+print("Enter 6 for Linear crossover.")
+print("Enter 7 for Blended crossover.")
+ctype=int(input("Enter value:"))
+match ctype:
+    case 1:
+        result=[]
+        result = single_point()
+    case 2:
+        result=[]
+        result = multi_point()
+    case 3:
+        result=[]
+        result = uniform()
+    case 4:
+        result=[]
+        result = single_point_cross()
+    case 5:
+        result=[]
+        result = two_point_cross()
+    case 6:
+        result=[]
+        result = linear_cross()
+    case 7:
+        result = "7"
+    case _:
+        result = "unknown"
+
+
+print("C1=",result[0])
+print("C2=",result[1])
+
+
+
+
+
+
+—----------------------------------------------------------------------------------
+
+
+Mutation operator 
+
+
+import random
+
+
+def flip():
+    p=[1,0,1,1,0,0,1,0]
+    print("Before mutation:",p)
+    og=p
+    n=len(p)
+    k=random.randint(0,n-1)
+    print("Index1 =",k)
+    if p[k]<2:
+        if p[k]==1:
+            p[k]=0
+        else:
+            p[k]=1
+    else:
+        p[k]=9-p[k]
+   
+    return [og,p]
+
+
+def insert():
+    p = [2,3,5,8,1,7,6,4,9]
+    print("Before mutation:", p)
+    og = p
+    n = len(p)
+    k1 = random.randint(0, n-1)
+    k2 = random.randint(0, n-1)
+    print("Index1 =",k1,"Index2 =",k2)
+    val = p.pop(k1)
+    p.insert(k2, val)
+    return [og, p]
+def swap():
+    p=[2,3,5,8,1,7,6,4,9]
+    print("Before mutation:",p)
+    og=p
+    n=len(p)
+    k1=random.randint(0,(n//2)-1)
+    k2=random.randint((n//2)-1,n-1)
+    print("Index1 =",k1,"Index2 =",k2)
+    p[k1],p[k2]=p[k2],p[k1]
+    return [og,p]
+def scramble():
+    p=[2,3,5,8,1,7,6,4,9]
+    print("Before mutation:",p)
+    og=p
+    n=len(p)
+    k1=random.randint(0,(n//2)-1)
+    k2=random.randint((n//2)-1,n-1)
+    print("Index1 =",k1,"Index2 =",k2)
+    temp=[]
+    for i in range(k1,k2+1):
+        temp.append(p[i])
+        t=random.randint(0,1)
+        if t==1:
+            temp.sort()
+        else:
+            temp.sort(reverse=True)
+    for i in range(len(temp)):
+        p[k1+i]=temp[i]
+    return [og,p]
+def inversion():
+    p=[2,3,5,8,1,7,6,4,9]
+    print("Before mutation:",p)
+    og=p
+    n=len(p)
+    k1=random.randint(0,(n//2)-1)
+    k2=random.randint((n//2)-1,n-1)
+    print("Index1 =",k1,"Index2 =",k2)
+    temp=[]
+    for i in range(k1,k2+1):
+        temp.append(p[i])
+        temp.sort(reverse=True)
+    for i in range(len(temp)):
+        p[k1+i]=temp[i]
+    return [og,p]
+while(True):
+
+
+    print("Enter 1 for flip Mutation.")
+    print("Enter 2 for insert Mutation.")
+    print("Enter 3 for swap Mutation.")
+    print("Enter 4 for Scramble mutation.")
+    print("Enter 5 for inversion mutation.")
+
+
+    ctype=int(input("Enter value:"))
+    match ctype:
+        case 1:
+            result=[]
+            result = flip()
+        case 2:
+            result=[]
+            result = insert()
+        case 3:
+            result=[]
+            result = swap()
+        case 4:
+            result=[]
+            result = scramble()
+        case 5:
+            result=[]
+            result = inversion()
+        case _:
+            result = "unknown"
+    print("After mutation Chromosome=",result[1])
+
+
+
+
+—-------------------------------------------------------------------------------
+AND _ OR Gate 
+import random
+while(True):
+    print("Choose Gate")
+    print("1. AND Gate")
+    print("2. OR Gate")
+
+
+    choice = int(input("Enter choice: "))
+
+
+    # Generate random input data
+    x = [[random.randint(0, 1) for _ in range(4)] for _ in range(100)]
+    target = []
+
+
+    # Target generation using if-else
+    if choice == 1:
+        print("\nAND Gate Training Data")        
+        for row in x:
+            temp = row[0] and row[1] and row[2] and row[3]
+            target.append(temp)
+    elif choice == 2:
+        print("\nOR Gate Training Data")  
+        for row in x:
+            temp = row[0] or row[1] or row[2] or row[3]
+            target.append(temp)
+    else:
+        print("Invalid Choice")
+        exit()
+
+
+    # Print training data
+    # for i in range(len(x)):
+    #     print(x[i], " ", target[i])
+
+
+    # Perceptron Training
+    w = [0.0] * len(x[0])
+    b = 0
+    eta = 0.01
+    epoch = 100
+    for _ in range(epoch):
+        for i in range(len(x)):
+            net = b
+            for j in range(len(x[i])):
+                net += (w[j] * float(x[i][j]))
+            if net >= 0:
+                y = 1
+            else:
+                y = 0
+            error = target[i] - y
+            for j in range(len(w)):
+                w[j] = w[j] + eta * float(error) * x[i][j]
+            b = b + eta * float(error)
+    print("\nFinal Weights:", w)
+
+
+    # Testing Phase
+    print("\nTesting -------------------")
+    xt = [[random.randint(0, 1) for _ in range(4)] for _ in range(20)]
+    t = []
+    if choice == 1:
+        for row in xt:
+            tem = row[0] and row[1] and row[2] and row[3]
+            t.append(tem)
+    else:
+        for row in xt:
+            tem = row[0] or row[1] or row[2] or row[3]
+            t.append(tem)
+    out = []
+    for i in range(len(xt)):
+        net = b
+        for j in range(len(xt[i])):
+            net += (w[j] * float(xt[i][j]))
+        if net >= 0:
+            y = 1
+        else:
+            y = 0
+        out.append(y)
+    # Output display
+    for i in range(len(xt)):
+        print(xt[i], " ", t[i], "--", out[i])
+    correct=0
+    for i in range(len(t)):
+        if out[i]==t[i]:
+            correct+=1
+    accuracy = correct/len(t)
+    print("Accuracy:", accuracy*100,"%")
+
+
+
+
+
+
+—--------------------------------------------------------------------------------------
+BInary _ decimal __
+
+
+
+
+
+
+import random
+x=[[random.randint(0, 1) for _ in range(10)] for _ in range(100)]
+for i in range(len(x)):
+    target=[]
+    for row in x:
+        temp = "".join(map(str, row))
+        target.append(int(temp, 2))
+w=[0.0]*(len(x[0]))
+print(w)
+epoch=100
+eta=0.01
+for _ in range(epoch):
+    for i in range(len(x)):
+        net=0
+        for j in range(len(x[i])):
+            net+=w[j]*x[i][j]
+        print("Net compute >> ",net)
+
+
+        error=target[i]-net
+        print("Error >> ",error)
+        for j in range(len(w)):
+            w[j]=round(w[j]+eta*float(error)*float(x[i][j]),2)
+        print(w)
+        print()
+wf=[]
+for i in range(len(w)):
+    wf.append(round(w[i]))
+print("Final weights:",wf)
+
+
+
+
+test=[[random.randint(0, 1) for _ in range(10)] for _ in range(5  )]
+
+
+for i in range(len(test)):
+    t=[]
+    for row in test:
+        temp = "".join(map(str, row))
+        t.append(int(temp, 2))
+out=[]
+for i in range(len(test)):
+    nett=0
+    for j in range(len(test[i])):
+        nett+=wf[j]*test[i][j]
+    out.append(nett)
+print("---------------------------------------------------------------------")
+print("          Binary                 actual     predicted")
+print()
+for i in range(len(test)):
+    print(test[i],'>>',t[i],'-------',out[i])
+
+
+
+
+
+
+—-------------------------------------------------------------------------------------------------
+
+
+House price prediction using MLP
+
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+
+
+
+
+data = pd.read_csv("house_price_dataset.csv")
+
+
+X = data[["rooms", "area_sqft", "location_score"]].values.astype(float)
+y = data["house_price"].values.astype(float)
+
+
+X = X / np.max(X, axis=0)
+y = y / np.max(y)
+
+
+def leakyrelu(h):
+    if h >= 0:
+        return h
+    else:
+        return 0.01 * h
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.1, random_state=42)
+
+
+w = [0.1] * (len(X[0]) * 2)
+b1 = 0.2
+b2 = 0.1
+b3 = 0.2
+eta = 0.001
+epoch = 32000
+v1 = 0.1
+v2 = 0.2
+for e in range(epoch):
+    mse = 0
+    for i in range(len(X_train)):
+        h1 = b1
+        h2 = b2
+        for j in range(len(X_train[i])):
+            h1 += w[j] * X_train[i][j]
+            h2 += w[j + 3] * X_train[i][j]
+        a1 = leakyrelu(h1)
+        a2 = leakyrelu(h2)
+        out = v1 * a1 + v2 * a2 + b3
+        error = y_train[i] - out
+        mse += error ** 2
+        delta_0 = error
+
+
+        if h1>0:
+            d1=1
+        else:
+            d1=0
+        if h2>0:
+            d2=1
+        else:
+            d2=0
+        delta_h1 = delta_0 * v1 * d1
+        delta_h2 = delta_0 * v2 * d2
+        v1 = v1 + eta * delta_0 * a1
+        v2 = v2 + eta * delta_0 * a2
+        for j in range(3):
+            w[j] = w[j] + eta * delta_h1 * X_train[i][j]
+            w[j + 3] = w[j + 3] + eta * delta_h2 * X_train[i][j]
+        b1 = b1 + eta * delta_h1
+        b2 = b2 + eta * delta_h2
+        b3 = b3 + eta * delta_0
+    mse = mse / len(X_train)
+print("MSE ",mse)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+print("Final weights :", [round(float(i),2) for i in w])
+print("\nTesting:")
+
+
+test_mse = 0
+for i in range(len(X_test)):
+    h1 = b1
+    h2 = b2
+    for j in range(len(X_test[i])):
+        h1 += w[j] * X_test[i][j]
+        h2 += w[j + 3] * X_test[i][j]
+    a1 = leakyrelu(h1)
+    a2 = leakyrelu(h2)
+    out = v1 * a1 + v2 * a2 + b3
+    error = y_test[i] - out
+    test_mse += error ** 2
+    actual = y_test[i] * np.max(data["house_price"].values)
+    predicted = out * np.max(data["house_price"].values)
+    print("Actual =", actual, "Predicted =", predicted)
+test_mse = test_mse / len(X_test)
+
+
+print("\nMSE =", test_mse)
+HandWritting recognition
+
+
+
+
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import accuracy_score
+
+
+digits = load_digits()
+X = digits.data
+y = digits.target
+
+
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+
+
+X_train, X_test, y_train, y_test = train_test_split( X, y, test_size=0.2, random_state=42)
+
+
+model = MLPClassifier(
+    hidden_layer_sizes=(32, 16),
+    activation='relu',
+    learning_rate_init=0.001,
+    max_iter=500,
+    random_state=42
+)
+model.fit(X_train, y_train)
+
+
+y_pred = model.predict(X_test)
+print(X_test)
+#print(y_pred)
+accuracy = accuracy_score(y_test, y_pred)
+print("Accuracy:", accuracy)
+
+
+print()
+
+
+index = 8
+image = X_test[index].reshape(1, -1)
+prediction = model.predict(image)
+
+
+print("Predicted digit:", prediction)
+print("Actual digit:", y_test[index])
+
+
+
+
+
+
+—-----------------------------------------------------------------------------------------
+
+
+Hospital emergency severity –in built 
+
+
+
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score
+
+
+df=pd.read_csv("hospital_emergency_dataset_500.csv")
+print(df.head())
+
+
+
+
+X = df[["Patient_Age", "Systolic_Blood_Pressure", "Sugar_Level", "Heart_Rate","Oxygen_Level_(SPO2)","Body_Temperature","Chest_Pain_Level","Breathing_score"]].values.astype(float)
+y = df["Emergency_Level"].values.astype(float)
+
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+
+model = MLPClassifier(
+hidden_layer_sizes=(24,8),
+activation='relu',
+max_iter=1000,
+learning_rate_init=0.001
+)
+
+
+scaler=StandardScaler()
+
+
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+
+for i in range(len(y_test)):
+    print(y_test[i],"--",y_pred[i])
+#print(y_pred)
+accuracy = accuracy_score(y_test, y_pred)
+print("Accuracy Score :",accuracy)
+new_patient = [[65,175,230,110,84,103,5,4]]
+print(new_patient)
+new_patient = scaler.fit_transform(new_patient)
+test=model.predict(new_patient)
+
+
+if test ==0:
+    print("Emergency category: Normal")
+elif test==1:
+    print("Emergency category: Moderate_Risk")
+elif test==2:
+    print("Emergency category: High_Risk")
+elif test==3:
+    print("Emergency category: critical")
+
+
+
+
+
+
+
+
+
+
+—----------------------------------------------------------------------
+
+
+Customer purchase prediction using ann
+
+
+
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import accuracy_score,f1_score,classification_report,confusion_matrix,ConfusionMatrixDisplay
+
+
+data=pd.read_csv("customer_purchase_prediction_dataset.csv")
+data = data.drop("Name", axis=1)
+
+
+le = LabelEncoder()
+
+
+data["Gender"] = le.fit_transform(data["Gender"])
+data["Purchased_Product"] = le.fit_transform(data["Purchased_Product"])
+# data = pd.get_dummies(data, columns=["City"])
+data["City"] = le.fit_transform(data["City"])
+
+
+# print(City)
+print(data.head(20))
+
+
+X = data[["Age", "Gender", "City", "Monthly_Salary","Spending_Score"]].values.astype(float)
+y = data["Purchased_Product"].values.astype(float)
+
+
+print(X)
+print(y)
+X = X / np.max(X, axis=0)
+y = y / np.max(y)
+print(X)
+print(y)
+def leakyrelu(h):
+    if h >= 0:
+        return h
+    else:
+        return 0.01 * h
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.1, random_state=42)
+
+
+w1 = [0.1] * 5
+w2 = [0.1] * 5
+b1 = 0.2
+b2 = 0.1
+b3 = 0.2
+eta = 0.02
+epoch = 100
+v1 = 0.1
+v2 = 0.2
+
+
+for e in range(epoch):
+    mse = 0
+    for i in range(len(X_train)):
+        h1 = b1
+        h2 = b2
+
+
+        for j in range(len(X_train[i])):
+            h1 += w1[j] * X_train[i][j]
+            h2 += w2[j] * X_train[i][j]
+
+
+        a1 = leakyrelu(h1)
+        a2 = leakyrelu(h2)
+        out = v1 * a1 + v2 * a2 + b3
+        error = y_train[i] - out
+        mse += error ** 2
+        delta_0 = error
+        if h1 > 0:
+            d1 = 1
+        else:
+            d1 = 0.01
+
+
+        if h2 > 0:
+            d2 = 1
+        else:
+            d2 = 0.01
+        delta_h1 = delta_0 * v1 * d1
+        delta_h2 = delta_0 * v2 * d2
+        v1 = v1 + eta * delta_0 * a1
+        v2 = v2 + eta * delta_0 * a2
+        for j in range(5):
+            w1[j] = w1[j] + eta * delta_h1 * X_train[i][j]
+            w2[j] = w2[j] + eta * delta_h2 * X_train[i][j]
+        b1 = b1 + eta * delta_h1
+        b2 = b2 + eta * delta_h2
+        b3 = b3 + eta * delta_0
+    mse = mse / len(X_train)
+    print("Epoch:", e + 1, "MSE:", mse)
+
+
+print("Final MSE:", mse)
+
+
+
+
+
+
+pred = []
+for i in range(len(X_test)):
+    h1 = b1
+    h2 = b2
+    for j in range(len(X_test[i])):
+        h1 += w1[j] * X_test[i][j]
+        h2 += w2[j] * X_test[i][j]
+    a1 = leakyrelu(h1)
+    a2 = leakyrelu(h2)
+    out = v1 * a1 + v2 * a2 + b3
+    if out >= 0.5:
+        pred.append(1)
+    else:
+        pred.append(0)
+print("Predicted:", pred)
+print("Actual   :", y_test)
+correct=0
+for i in range(len(y_test)):
+    if pred[i]==y_test[i]:
+        correct+=1
+accuracy = correct/len(y_test)
+print("Accuracy:", accuracy)
+print("Accuracy: ",accuracy_score(pred,y_test))
+print(f1_score(pred,y_test))
+print(classification_report(pred,y_test,zero_division=0))
+print(confusion_matrix(pred,y_test))
+cm=confusion_matrix(pred,y_test)
+disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=['Negative (0)', 'Positive (1)'])
+disp.plot(cmap=plt.cm.Reds, values_format='d')
+
+
+plt.title("Confusion Matrix Breakdown")
+plt.show()
+
+
+
+
+
+
+
+
+
+
+—-----------------------------------------------------------------------------------------------------------------
+Employ job resigning prediction
+
+
+
+
+import numpy as np
+import pandas as pd
+
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+
+
+
+
+data=pd.read_csv("employee_attrition_dataset.csv")
+data = data.drop("Employee_Name", axis=1)
+
+
+le = LabelEncoder()
+
+
+data["Gender"] = le.fit_transform(data["Gender"])
+data["Department"] = le.fit_transform(data["Department"])
+data["Designation"] = le.fit_transform(data["Designation"])
+data["Overtime"] = le.fit_transform(data["Overtime"])
+data["Promotion_Last_2_Years"] = le.fit_transform(data["Promotion_Last_2_Years"])
+# data = pd.get_dummies(data, columns=["City"])
+
+
+data["Attrition"] = le.fit_transform(data["Attrition"])
+# print(City)
+print(data.head(20))
+
+
+X = data[["Age", "Gender", "Department", "Designation","Years_of_Experience","Monthly_Salary","Job_Satisfaction","Working_Hours_Per_Day","Overtime","Distance_From_Home_km","Promotion_Last_2_Years"]].values.astype(float)
+y = data["Attrition"].values.astype(float)
+print(data.head())
+print(X)
+print(y)
+X = X / np.max(X, axis=0)
+y = y / np.max(y)
+print(X)
+print(y)
+def leakyrelu(h):
+    if h >= 0:
+        return h
+    else:
+        return 0.01 * h
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.1, random_state=42)
+
+
+
+
+w1 = [round(np.random.random(),2)] * 11
+w2 = [round(np.random.random(),2)] * 11
+b1 = round(np.random.random(),2)
+b2 = round(np.random.random(),2)
+b3 = round(np.random.random(),2)
+eta = 0.001
+epoch = 100
+v1 = round(np.random.random(),2)
+v2 = round(np.random.random(),2)
+
+
+for e in range(epoch):
+    mse = 0
+    for i in range(len(X_train)):
+        h1 = b1
+        h2 = b2
+
+
+        for j in range(len(X_train[i])):
+            h1 += w1[j] * X_train[i][j]
+            h2 += w2[j] * X_train[i][j]
+
+
+        a1 = leakyrelu(h1)
+        a2 = leakyrelu(h2)
+        out = v1 * a1 + v2 * a2 + b3
+        error = y_train[i] - out
+        mse += error ** 2
+        delta_0 = error
+        if h1 > 0:
+            d1 = 1
+        else:
+            d1 = 0.01
+
+
+        if h2 > 0:
+            d2 = 1
+        else:
+            d2 = 0.01
+        delta_h1 = delta_0 * v1 * d1
+        delta_h2 = delta_0 * v2 * d2
+        v1 = v1 + eta * delta_0 * a1
+        v2 = v2 + eta * delta_0 * a2
+        for j in range(11):
+            w1[j] = w1[j] + eta * delta_h1 * X_train[i][j]
+            w2[j] = w2[j] + eta * delta_h2 * X_train[i][j]
+        b1 = b1 + eta * delta_h1
+        b2 = b2 + eta * delta_h2
+        b3 = b3 + eta * delta_0
+    mse = mse / len(X_train)
+    print("Epoch:", e + 1, "MSE:", mse)
+
+
+print("Final MSE:", mse)
+print("Final weights",)
+
+
+
+
+pred = []
+for i in range(len(X_test)):
+    h1 = b1
+    h2 = b2
+    for j in range(len(X_test[i])):
+        h1 += w1[j] * X_test[i][j]
+        h2 += w2[j] * X_test[i][j]
+    a1 = leakyrelu(h1)
+    a2 = leakyrelu(h2)
+    out = v1 * a1 + v2 * a2 + b3
+    if out >= 0.5:
+        pred.append(1)
+    else:
+        pred.append(0)
+print("Predicted:", pred)
+print("Actual   :", y_test)
+correct=0
+for i in range(len(y_test)):
+    if pred[i]==y_test[i]:
+        correct+=1
+accuracy = correct/len(y_test)
+print("Accuracy:", accuracy)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+—-----------------------------------------------------------------------------------------------
+Single layer hopfield
+
+
+
+
+import numpy as np
+x = np.array([1, -1, -1, 1])
+
+
+n= len(x)
+W = np.outer(x, x)
+print(W)
+np.fill_diagonal(W, 0)
+print(W)
+test = np.array([1, -1, 1, 1])
+state = test.copy()
+
+
+for iteration in range(10):
+
+
+    for i in range(n):
+        net = np.dot(W[i],state)
+
+
+        if net > 0:
+            state[i] = 1
+        elif net == 0:
+            continue
+        else:
+            state[i] = -1
+
+
+print("\nStored Pattern:")
+print(x)
+
+
+print("\nRecalled Pattern:")
+print(state)
+
+
+if np.array_equal(x, state):
+    print("\nSuccessfully Recalled Stored Pattern")
+else:
+    print("\nRecall Failed")
+
+
+
+
+—-------------------------------------------------------------------
+
+
+Multi hopfield network
+
+
+state = test.copy()
+
+
+for iteration in range(10):
+
+
+    for i in range(n):
+        net = np.dot(state,-W[i]) + state[i]
+
+
+        if net > 0:
+            state[i] = 1
+        elif net == 0:
+            continue
+        else:
+            state[i] = -1
+
+
+print("\nStored Pattern:")
+print(x)
+
+
+print("\nRecalled Pattern:")
+print(state)
+
+
+if np.array_equal(x, state):
+    print("\nSuccessfully Recalled Stored Pattern")
+else:
+    print("\nRecall Failed")
+
+
+
+
+—-----------------------------------------------------------------------------------
+
+
+SOM
+
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import LabelEncoder, MinMaxScaler
+
+
+# ----------------------------------
+# Load Dataset
+# ----------------------------------
+data = pd.read_csv("som_network_intrusion_dataset_1000.csv")
+
+
+# Encode categorical columns
+encoder = LabelEncoder()
+
+
+categorical_cols = ["protocol_type", "flag"]
+
+
+for col in categorical_cols:
+    data[col] = encoder.fit_transform(data[col])
+
+
+# Normalize
+scaler = MinMaxScaler()
+X = scaler.fit_transform(data)
+
+
+# ----------------------------------
+# SOM Parameters
+# ----------------------------------
+rows = 10
+cols = 10
+input_len = X.shape[1]
+
+
+learning_rate = 0.5
+sigma = max(rows, cols) / 2
+
+
+epochs = 10
+
+
+# Random weight initialization
+weights = np.random.rand(rows, cols, input_len)
+
+
+# ----------------------------------
+# Euclidean Distance
+# ----------------------------------
+def euclidean_distance(x, w):
+    return np.sqrt(np.sum((x - w) ** 2))
+
+
+# ----------------------------------
+# Best Matching Unit (BMU)
+# ----------------------------------
+def find_bmu(sample):
+    min_dist = np.inf
+    bmu = (0, 0)
+
+
+    for i in range(rows):
+        for j in range(cols):
+            d = euclidean_distance(sample, weights[i, j])
+
+
+            if d < min_dist:
+                min_dist = d
+                bmu = (i, j)
+
+
+    return bmu
+
+
+# ----------------------------------
+# Gaussian Neighborhood Function
+# ----------------------------------
+def neighborhood(bmu_i, bmu_j, i, j, sigma):
+    dist = (bmu_i - i) ** 2 + (bmu_j - j) ** 2
+    return np.exp(-dist / (2 * sigma * sigma))
+
+
+# ----------------------------------
+# Training
+# ----------------------------------
+print("Training SOM...")
+
+
+for epoch in range(epochs):
+
+
+    print(f"Epoch {epoch + 1}/{epochs}")
+
+
+    np.random.shuffle(X)
+
+
+    lr = learning_rate * np.exp(-epoch / epochs)
+
+
+    sig = sigma * np.exp(-epoch / epochs)
+
+
+    for sample in X:
+
+
+        bmu_i, bmu_j = find_bmu(sample)
+
+
+        for i in range(rows):
+            for j in range(cols):
+
+
+                h = neighborhood(bmu_i, bmu_j, i, j, sig)
+
+
+                weights[i, j] += lr * h * (sample - weights[i, j])
+
+
+print("Training Complete!")
+
+
+# ----------------------------------
+# U-Matrix
+# ----------------------------------
+u_matrix = np.zeros((rows, cols))
+
+
+for i in range(rows):
+    for j in range(cols):
+
+
+        neighbors = []
+
+
+        if i > 0:
+            neighbors.append(weights[i-1, j])
+
+
+        if i < rows-1:
+            neighbors.append(weights[i+1, j])
+
+
+        if j > 0:
+            neighbors.append(weights[i, j-1])
+
+
+        if j < cols-1:
+            neighbors.append(weights[i, j+1])
+
+
+        if len(neighbors) > 0:
+            dist = 0
+
+
+            for n in neighbors:
+                dist += np.linalg.norm(weights[i, j] - n)
+
+
+            u_matrix[i, j] = dist / len(neighbors)
+
+
+# ----------------------------------
+# Plot SOM
+# ----------------------------------
+plt.figure(figsize=(8,8))
+plt.imshow(u_matrix, cmap='coolwarm')
+plt.colorbar(label="Distance")
+plt.title("Self Organizing Map (U-Matrix)")
+
+
+# Plot BMUs
+for sample in X:
+    x, y = find_bmu(sample)
+    plt.plot(y, x, 'ko', markersize=3)
+
+
+plt.show()
+
+
+# ----------------------------------
+# Print First 10 Winners
+# ----------------------------------
+print("\nWinning Neurons:")
+
+
+for i in range(10):
+    print(f"Sample {i+1} -> {find_bmu(X[i])}")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+—-------------------------------------------------------------
+Takaki sugeno 
+import numpy as np
+
+
+def tri(x, a, b, c):
+
+
+    if a == b:  # left shoulder
+        if x <= b:
+            return 1
+        elif x >= c:
+            return 0
+        else:
+            return (c - x) / (c - b)
+
+
+    if b == c:  # right shoulder
+        if x >= b:
+            return 1
+        elif x <= a:
+            return 0
+        else:
+            return (x - a) / (b - a)
+
+
+    if x <= a or x >= c:
+        return 0
+    elif x == b:
+        return 1
+    elif x < b:
+        return (x - a) / (b - a)
+    else:
+        return (c - x) / (c - b)
+
+
+def flc(i2, i1):
+    vn=tri(i2,0.1,0.1,0.8)
+    nr = tri(i2, 0.1, 0.8, 1.5)
+    fr= tri(i2, 0.8, 1.5, 2.2)
+    vf= tri(i2, 1.5, 2.2, 2.2)
+
+
+    lt=tri(i1, -90, -90, -45)
+    al=tri(i1, -90, -45, 0)
+    aa = tri(i1, -45, 0, 45)
+    ar= tri(i1, 0, 45, 90)
+    rt = tri(i1, 45, 90, 90)
+
+
+    wf = 0
+    w = 0  
+    distance = [vn, nr, fr, vf]
+    angle = [lt, al, aa, ar, rt]
+    for d in distance:
+        for a in angle:
+            weight = d * a
+            if weight == 0:
+                continue
+            f = (4 - 3*i2) * i1
+            wf += weight * f
+            w += weight
+
+
+    if w == 0:
+        return 0
+    y = wf / w
+    return y
+i1 = float(input("Enter Angle (i1): "))
+i2 = float(input("Enter Distance (i2): "))
+
+
+y = flc(i2, i1)
+
+
+print("Output:", y)
+
+
+—--------------------------------------------------------------------
+
+
+
+
+Mamdani
+
+
+import numpy as np
+
+
+def tri(x, a, b, c):
+
+
+    if a == b:
+        if x <= b:
+            return 1
+        elif x >= c:
+            return 0
+        else:
+            return (c - x) / (c - b)
+
+
+    if b == c:
+        if x >= b:
+            return 1
+        elif x <= a:
+            return 0
+        else:
+            return (x - a) / (b - a)
+
+
+    if x <= a or x >= c:
+        return 0
+    elif x == b:
+        return 1
+    elif x < b:
+        return (x - a) / (b - a)
+    else:
+        return (c - x) / (c - b)
+
+
+
+
+def flc(I2, I1):
+
+
+    vn = tri(I2,0.1,0.1,0.8)
+    nr = tri(I2,0.1,0.8,1.5)
+    fr = tri(I2,0.8,1.5,2.2)
+    vf = tri(I2,1.5,2.2,2.2)
+
+
+    lt = tri(I1,-90,-90,-45)
+    al = tri(I1,-90,-45,0)
+    aa = tri(I1,-45,0,45)
+    ar = tri(I1,0,45,90)
+    rt = tri(I1,45,90,90)
+
+
+    distance = [vn, nr, fr, vf]
+    angle = [lt, al, aa, ar, rt]
+
+
+    oangle = [-90, -45, 0, 45, 90]
+
+
+    wf = 0
+    w = 0
+
+
+    for d in distance:
+        for a in angle:
+            weight = min(d, a)
+            for i in range(len(oangle)):
+                oangle[i]=max(weight,oangle[i])
+            if weight == 0:
+                continue
+            for o in oangle:
+                wf += weight*o
+                w += weight
+
+
+    if w == 0:
+        return 0
+
+
+    y = wf / w
+    return y
+
+
+
+
+I1 = float(input("Enter Angle (I1): "))
+I2 = float(input("Enter Distance (I2): "))
+
+
+y = round(flc(I2, I1),3)
+if y >= 0 and y <= 45:
+    print("Ahead, Ahead Right")
+
+
+elif y <= 0 and y >= -45:
+    print("Ahead, Ahead Left")
+
+
+elif y >= 45:
+    print("Right Turn")
+
+
+elif y <= -45:
+    print("Left Turn")
+
+
+
+
+print("Output:", y)
+—---------------------------------------------------------------------------------
+Crossover
+
+
+import random
+def single_point():
+    p1=[1,0,1,1,0,0,1,0]
+    p2=[1,0,1,0,1,1,0,0]
+    n=len(p1)
+    k=random.randint(2,n-1)
+    c1=[0]*n
+    c2=[0]*n
+    for i in range(k):
+        c1[i]=p1[i]
+        c2[i]=p2[i]
+    for i in range(k,n):
+        c1[i]=p2[i]
+        c2[i]=p1[i]
+    res=[]
+    res.append(c1)
+    res.append(c2)
+    return res
+def multi_point():
+    p1=[1,0,1,1,0,0,1,0]
+    p2=[1,0,1,0,1,1,0,0]
+    n=len(p1)
+    k1=random.randint(2,(n//2)-1)
+    k2=random.randint((n//2)-1,n-1)
+    c1=[0]*n
+    c2=[0]*n
+    for i in range(k1):
+        c1[i]=p2[i]
+        c2[i]=p1[i]
+    for i in range(k1,k2):
+        c1[i]=p1[i]
+        c2[i]=p2[i]
+    for i in range(k2,n):
+        c1[i]=p2[i]
+        c2[i]=p1[i]
+    res=[]
+    res.append(c1)
+    res.append(c2)
+    return res
+
+
+
+
+def uniform():
+    p1=[1,0,1,1,0,0,1,0]
+    p2=[1,1,1,0,1,1,0,0]
+    n=len(p1)
+    mask=[1,0,0,1,0,0,1,0]
+    c1=[0]*n
+    c2=[0]*n
+    for i in range(n):
+        if mask[i]==1:
+            c1[i]=p1[i]
+        else:
+            c1[i]=p2[i]
+    for i in range(n):
+        if mask[i]==0:
+            c2[i]=p2[i]
+        else:
+            c2[i]=p1[i]
+    res=[]
+    res.append(c1)
+    res.append(c2)
+    return res
+
+
+
+
+def single_point_cross():
+    p1=[2,6,8,3,1,5,4,7]
+    p2=[3,2,6,5,4,1,8,7]
+    n=len(p1)
+    k=random.randint(2,n-1)
+    c1=[0]*k
+    c2=[0]*k
+    for i in range(k):
+        c1[i]=p1[i]
+        c2[i]=p2[i]
+    for i in range(n):
+        if p2[i] not in c1:
+            c1.append(p2[i])
+        if p1[i] not in c2:
+            c2.append(p1[i])
+    res=[]
+    res.append(c1)
+    res.append(c2)
+    return res  
+
+
+def two_point_cross():
+    p1=[2,6,8,3,1,5,4,7]
+    p2=[3,2,6,5,4,1,8,7]
+    n=len(p1)
+    k1=random.randint(2,(n//2)-1)
+    k2=random.randint((n//2)-1,n-1)
+    c1=[0]*n
+    c2=[0]*n
+    for i in range(k1, k2):
+        c1[i] = p1[i]
+        c2[i] = p2[i]
+    pos = k2
+    for i in range(n):
+        val = p2[(k2 + i) % n]
+        if val not in c1:
+            if pos >= n:
+                pos = 0
+            c1[pos] = val
+            pos += 1
+    pos = k2
+    for i in range(n):
+        val = p1[(k2 + i) % n]
+        if val not in c2:
+            if pos >= n:
+                pos = 0
+            c2[pos] = val
+            pos += 1
+    res=[]
+    res.append(c1)
+    res.append(c2)
+    return res
+
+
+def linear_cross():
+    # p1=[round(random.random()%10)]*8
+    # p2=[round(random.random()%10)]*8
+    p1=[random.randint(1,10)]*8
+    p2=[random.randint(1,10)]*8
+    n=len(p1)
+    alpha=[round(random.random())]*8
+    beta=[round(random.random())]*8
+    c1=[0]*n
+    c2=[0]*n
+    for i in range(n):
+        c1[i]=(alpha[i]*p1[i])+(beta[i]*p2[i])
+    res=[]
+    res.append(c1)
+    return res
+
+
+print("Enter 1 for Single point crossover(Binary coded).")
+print("Enter 2 for Multi point crossover(Binary coded).")
+print("Enter 3 for Uniform crossover(Binary coded).")
+print("Enter 4 for Single point crossover(Ordered).")
+print("Enter 5 for Two crossover(Ordered).")
+print("Enter 6 for Linear crossover.")
+print("Enter 7 for Blended crossover.")
+ctype=int(input("Enter value:"))
+match ctype:
+    case 1:
+        result=[]
+        result = single_point()
+    case 2:
+        result=[]
+        result = multi_point()
+    case 3:
+        result=[]
+        result = uniform()
+    case 4:
+        result=[]
+        result = single_point_cross()
+    case 5:
+        result=[]
+        result = two_point_cross()
+    case 6:
+        result=[]
+        result = linear_cross()
+    case 7:
+        result = "7"
+    case _:
+        result = "unknown"
+
+
+print("C1=",result[0])
+print("C2=",result[1])
+
+
+
+
+
+
+—----------------------------------------------------------------------------------
+
+
+Mutation operator 
+
+
+import random
+
+
+def flip():
+    p=[1,0,1,1,0,0,1,0]
+    print("Before mutation:",p)
+    og=p
+    n=len(p)
+    k=random.randint(0,n-1)
+    print("Index1 =",k)
+    if p[k]<2:
+        if p[k]==1:
+            p[k]=0
+        else:
+            p[k]=1
+    else:
+        p[k]=9-p[k]
+   
+    return [og,p]
+
+
+def insert():
+    p = [2,3,5,8,1,7,6,4,9]
+    print("Before mutation:", p)
+    og = p
+    n = len(p)
+    k1 = random.randint(0, n-1)
+    k2 = random.randint(0, n-1)
+    print("Index1 =",k1,"Index2 =",k2)
+    val = p.pop(k1)
+    p.insert(k2, val)
+    return [og, p]
+def swap():
+    p=[2,3,5,8,1,7,6,4,9]
+    print("Before mutation:",p)
+    og=p
+    n=len(p)
+    k1=random.randint(0,(n//2)-1)
+    k2=random.randint((n//2)-1,n-1)
+    print("Index1 =",k1,"Index2 =",k2)
+    p[k1],p[k2]=p[k2],p[k1]
+    return [og,p]
+def scramble():
+    p=[2,3,5,8,1,7,6,4,9]
+    print("Before mutation:",p)
+    og=p
+    n=len(p)
+    k1=random.randint(0,(n//2)-1)
+    k2=random.randint((n//2)-1,n-1)
+    print("Index1 =",k1,"Index2 =",k2)
+    temp=[]
+    for i in range(k1,k2+1):
+        temp.append(p[i])
+        t=random.randint(0,1)
+        if t==1:
+            temp.sort()
+        else:
+            temp.sort(reverse=True)
+    for i in range(len(temp)):
+        p[k1+i]=temp[i]
+    return [og,p]
+def inversion():
+    p=[2,3,5,8,1,7,6,4,9]
+    print("Before mutation:",p)
+    og=p
+    n=len(p)
+    k1=random.randint(0,(n//2)-1)
+    k2=random.randint((n//2)-1,n-1)
+    print("Index1 =",k1,"Index2 =",k2)
+    temp=[]
+    for i in range(k1,k2+1):
+        temp.append(p[i])
+        temp.sort(reverse=True)
+    for i in range(len(temp)):
+        p[k1+i]=temp[i]
+    return [og,p]
+while(True):
+
+
+    print("Enter 1 for flip Mutation.")
+    print("Enter 2 for insert Mutation.")
+    print("Enter 3 for swap Mutation.")
+    print("Enter 4 for Scramble mutation.")
+    print("Enter 5 for inversion mutation.")
+
+
+    ctype=int(input("Enter value:"))
+    match ctype:
+        case 1:
+            result=[]
+            result = flip()
+        case 2:
+            result=[]
+            result = insert()
+        case 3:
+            result=[]
+            result = swap()
+        case 4:
+            result=[]
+            result = scramble()
+        case 5:
+            result=[]
+            result = inversion()
+        case _:
+            result = "unknown"
+    print("After mutation Chromosome=",result[1])
+
+
+
+
+—-------------------------------------------------------------------------------
+AND _ OR Gate 
+import random
+while(True):
+    print("Choose Gate")
+    print("1. AND Gate")
+    print("2. OR Gate")
+
+
+    choice = int(input("Enter choice: "))
+
+
+    # Generate random input data
+    x = [[random.randint(0, 1) for _ in range(4)] for _ in range(100)]
+    target = []
+
+
+    # Target generation using if-else
+    if choice == 1:
+        print("\nAND Gate Training Data")        
+        for row in x:
+            temp = row[0] and row[1] and row[2] and row[3]
+            target.append(temp)
+    elif choice == 2:
+        print("\nOR Gate Training Data")  
+        for row in x:
+            temp = row[0] or row[1] or row[2] or row[3]
+            target.append(temp)
+    else:
+        print("Invalid Choice")
+        exit()
+
+
+    # Print training data
+    # for i in range(len(x)):
+    #     print(x[i], " ", target[i])
+
+
+    # Perceptron Training
+    w = [0.0] * len(x[0])
+    b = 0
+    eta = 0.01
+    epoch = 100
+    for _ in range(epoch):
+        for i in range(len(x)):
+            net = b
+            for j in range(len(x[i])):
+                net += (w[j] * float(x[i][j]))
+            if net >= 0:
+                y = 1
+            else:
+                y = 0
+            error = target[i] - y
+            for j in range(len(w)):
+                w[j] = w[j] + eta * float(error) * x[i][j]
+            b = b + eta * float(error)
+    print("\nFinal Weights:", w)
+
+
+    # Testing Phase
+    print("\nTesting -------------------")
+    xt = [[random.randint(0, 1) for _ in range(4)] for _ in range(20)]
+    t = []
+    if choice == 1:
+        for row in xt:
+            tem = row[0] and row[1] and row[2] and row[3]
+            t.append(tem)
+    else:
+        for row in xt:
+            tem = row[0] or row[1] or row[2] or row[3]
+            t.append(tem)
+    out = []
+    for i in range(len(xt)):
+        net = b
+        for j in range(len(xt[i])):
+            net += (w[j] * float(xt[i][j]))
+        if net >= 0:
+            y = 1
+        else:
+            y = 0
+        out.append(y)
+    # Output display
+    for i in range(len(xt)):
+        print(xt[i], " ", t[i], "--", out[i])
+    correct=0
+    for i in range(len(t)):
+        if out[i]==t[i]:
+            correct+=1
+    accuracy = correct/len(t)
+    print("Accuracy:", accuracy*100,"%")
+
+
+
+
+
+
+—--------------------------------------------------------------------------------------
+BInary _ decimal __
+
+
+
+
+
+
+import random
+x=[[random.randint(0, 1) for _ in range(10)] for _ in range(100)]
+for i in range(len(x)):
+    target=[]
+    for row in x:
+        temp = "".join(map(str, row))
+        target.append(int(temp, 2))
+w=[0.0]*(len(x[0]))
+print(w)
+epoch=100
+eta=0.01
+for _ in range(epoch):
+    for i in range(len(x)):
+        net=0
+        for j in range(len(x[i])):
+            net+=w[j]*x[i][j]
+        print("Net compute >> ",net)
+
+
+        error=target[i]-net
+        print("Error >> ",error)
+        for j in range(len(w)):
+            w[j]=round(w[j]+eta*float(error)*float(x[i][j]),2)
+        print(w)
+        print()
+wf=[]
+for i in range(len(w)):
+    wf.append(round(w[i]))
+print("Final weights:",wf)
+
+
+
+
+test=[[random.randint(0, 1) for _ in range(10)] for _ in range(5  )]
+
+
+for i in range(len(test)):
+    t=[]
+    for row in test:
+        temp = "".join(map(str, row))
+        t.append(int(temp, 2))
+out=[]
+for i in range(len(test)):
+    nett=0
+    for j in range(len(test[i])):
+        nett+=wf[j]*test[i][j]
+    out.append(nett)
+print("---------------------------------------------------------------------")
+print("          Binary                 actual     predicted")
+print()
+for i in range(len(test)):
+    print(test[i],'>>',t[i],'-------',out[i])
+
+
+
+
+
+
+—-------------------------------------------------------------------------------------------------
+
+
+House price prediction using MLP
+
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+
+
+
+
+data = pd.read_csv("house_price_dataset.csv")
+
+
+X = data[["rooms", "area_sqft", "location_score"]].values.astype(float)
+y = data["house_price"].values.astype(float)
+
+
+X = X / np.max(X, axis=0)
+y = y / np.max(y)
+
+
+def leakyrelu(h):
+    if h >= 0:
+        return h
+    else:
+        return 0.01 * h
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.1, random_state=42)
+
+
+w = [0.1] * (len(X[0]) * 2)
+b1 = 0.2
+b2 = 0.1
+b3 = 0.2
+eta = 0.001
+epoch = 32000
+v1 = 0.1
+v2 = 0.2
+for e in range(epoch):
+    mse = 0
+    for i in range(len(X_train)):
+        h1 = b1
+        h2 = b2
+        for j in range(len(X_train[i])):
+            h1 += w[j] * X_train[i][j]
+            h2 += w[j + 3] * X_train[i][j]
+        a1 = leakyrelu(h1)
+        a2 = leakyrelu(h2)
+        out = v1 * a1 + v2 * a2 + b3
+        error = y_train[i] - out
+        mse += error ** 2
+        delta_0 = error
+
+
+        if h1>0:
+            d1=1
+        else:
+            d1=0
+        if h2>0:
+            d2=1
+        else:
+            d2=0
+        delta_h1 = delta_0 * v1 * d1
+        delta_h2 = delta_0 * v2 * d2
+        v1 = v1 + eta * delta_0 * a1
+        v2 = v2 + eta * delta_0 * a2
+        for j in range(3):
+            w[j] = w[j] + eta * delta_h1 * X_train[i][j]
+            w[j + 3] = w[j + 3] + eta * delta_h2 * X_train[i][j]
+        b1 = b1 + eta * delta_h1
+        b2 = b2 + eta * delta_h2
+        b3 = b3 + eta * delta_0
+    mse = mse / len(X_train)
+print("MSE ",mse)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+print("Final weights :", [round(float(i),2) for i in w])
+print("\nTesting:")
+
+
+test_mse = 0
+for i in range(len(X_test)):
+    h1 = b1
+    h2 = b2
+    for j in range(len(X_test[i])):
+        h1 += w[j] * X_test[i][j]
+        h2 += w[j + 3] * X_test[i][j]
+    a1 = leakyrelu(h1)
+    a2 = leakyrelu(h2)
+    out = v1 * a1 + v2 * a2 + b3
+    error = y_test[i] - out
+    test_mse += error ** 2
+    actual = y_test[i] * np.max(data["house_price"].values)
+    predicted = out * np.max(data["house_price"].values)
+    print("Actual =", actual, "Predicted =", predicted)
+test_mse = test_mse / len(X_test)
+
+
+print("\nMSE =", test_mse)
+HandWritting recognition
+
+
+
+
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import accuracy_score
+
+
+digits = load_digits()
+X = digits.data
+y = digits.target
+
+
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+
+
+X_train, X_test, y_train, y_test = train_test_split( X, y, test_size=0.2, random_state=42)
+
+
+model = MLPClassifier(
+    hidden_layer_sizes=(32, 16),
+    activation='relu',
+    learning_rate_init=0.001,
+    max_iter=500,
+    random_state=42
+)
+model.fit(X_train, y_train)
+
+
+y_pred = model.predict(X_test)
+print(X_test)
+#print(y_pred)
+accuracy = accuracy_score(y_test, y_pred)
+print("Accuracy:", accuracy)
+
+
+print()
+
+
+index = 8
+image = X_test[index].reshape(1, -1)
+prediction = model.predict(image)
+
+
+print("Predicted digit:", prediction)
+print("Actual digit:", y_test[index])
+
+
+
+
+
+
+—-----------------------------------------------------------------------------------------
+
+
+Hospital emergency severity –in built 
+
+
+
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score
+
+
+df=pd.read_csv("hospital_emergency_dataset_500.csv")
+print(df.head())
+
+
+
+
+X = df[["Patient_Age", "Systolic_Blood_Pressure", "Sugar_Level", "Heart_Rate","Oxygen_Level_(SPO2)","Body_Temperature","Chest_Pain_Level","Breathing_score"]].values.astype(float)
+y = df["Emergency_Level"].values.astype(float)
+
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+
+model = MLPClassifier(
+hidden_layer_sizes=(24,8),
+activation='relu',
+max_iter=1000,
+learning_rate_init=0.001
+)
+
+
+scaler=StandardScaler()
+
+
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+
+for i in range(len(y_test)):
+    print(y_test[i],"--",y_pred[i])
+#print(y_pred)
+accuracy = accuracy_score(y_test, y_pred)
+print("Accuracy Score :",accuracy)
+new_patient = [[65,175,230,110,84,103,5,4]]
+print(new_patient)
+new_patient = scaler.fit_transform(new_patient)
+test=model.predict(new_patient)
+
+
+if test ==0:
+    print("Emergency category: Normal")
+elif test==1:
+    print("Emergency category: Moderate_Risk")
+elif test==2:
+    print("Emergency category: High_Risk")
+elif test==3:
+    print("Emergency category: critical")
+
+
+
+
+
+
+
+
+
+
+—----------------------------------------------------------------------
+
+
+Customer purchase prediction using ann
+
+
+
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import accuracy_score,f1_score,classification_report,confusion_matrix,ConfusionMatrixDisplay
+
+
+data=pd.read_csv("customer_purchase_prediction_dataset.csv")
+data = data.drop("Name", axis=1)
+
+
+le = LabelEncoder()
+
+
+data["Gender"] = le.fit_transform(data["Gender"])
+data["Purchased_Product"] = le.fit_transform(data["Purchased_Product"])
+# data = pd.get_dummies(data, columns=["City"])
+data["City"] = le.fit_transform(data["City"])
+
+
+# print(City)
+print(data.head(20))
+
+
+X = data[["Age", "Gender", "City", "Monthly_Salary","Spending_Score"]].values.astype(float)
+y = data["Purchased_Product"].values.astype(float)
+
+
+print(X)
+print(y)
+X = X / np.max(X, axis=0)
+y = y / np.max(y)
+print(X)
+print(y)
+def leakyrelu(h):
+    if h >= 0:
+        return h
+    else:
+        return 0.01 * h
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.1, random_state=42)
+
+
+w1 = [0.1] * 5
+w2 = [0.1] * 5
+b1 = 0.2
+b2 = 0.1
+b3 = 0.2
+eta = 0.02
+epoch = 100
+v1 = 0.1
+v2 = 0.2
+
+
+for e in range(epoch):
+    mse = 0
+    for i in range(len(X_train)):
+        h1 = b1
+        h2 = b2
+
+
+        for j in range(len(X_train[i])):
+            h1 += w1[j] * X_train[i][j]
+            h2 += w2[j] * X_train[i][j]
+
+
+        a1 = leakyrelu(h1)
+        a2 = leakyrelu(h2)
+        out = v1 * a1 + v2 * a2 + b3
+        error = y_train[i] - out
+        mse += error ** 2
+        delta_0 = error
+        if h1 > 0:
+            d1 = 1
+        else:
+            d1 = 0.01
+
+
+        if h2 > 0:
+            d2 = 1
+        else:
+            d2 = 0.01
+        delta_h1 = delta_0 * v1 * d1
+        delta_h2 = delta_0 * v2 * d2
+        v1 = v1 + eta * delta_0 * a1
+        v2 = v2 + eta * delta_0 * a2
+        for j in range(5):
+            w1[j] = w1[j] + eta * delta_h1 * X_train[i][j]
+            w2[j] = w2[j] + eta * delta_h2 * X_train[i][j]
+        b1 = b1 + eta * delta_h1
+        b2 = b2 + eta * delta_h2
+        b3 = b3 + eta * delta_0
+    mse = mse / len(X_train)
+    print("Epoch:", e + 1, "MSE:", mse)
+
+
+print("Final MSE:", mse)
+
+
+
+
+
+
+pred = []
+for i in range(len(X_test)):
+    h1 = b1
+    h2 = b2
+    for j in range(len(X_test[i])):
+        h1 += w1[j] * X_test[i][j]
+        h2 += w2[j] * X_test[i][j]
+    a1 = leakyrelu(h1)
+    a2 = leakyrelu(h2)
+    out = v1 * a1 + v2 * a2 + b3
+    if out >= 0.5:
+        pred.append(1)
+    else:
+        pred.append(0)
+print("Predicted:", pred)
+print("Actual   :", y_test)
+correct=0
+for i in range(len(y_test)):
+    if pred[i]==y_test[i]:
+        correct+=1
+accuracy = correct/len(y_test)
+print("Accuracy:", accuracy)
+print("Accuracy: ",accuracy_score(pred,y_test))
+print(f1_score(pred,y_test))
+print(classification_report(pred,y_test,zero_division=0))
+print(confusion_matrix(pred,y_test))
+cm=confusion_matrix(pred,y_test)
+disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=['Negative (0)', 'Positive (1)'])
+disp.plot(cmap=plt.cm.Reds, values_format='d')
+
+
+plt.title("Confusion Matrix Breakdown")
+plt.show()
+
+
+
+
+
+
+
+
+
+
+—-----------------------------------------------------------------------------------------------------------------
+Employ job resigning prediction
+
+
+
+
+import numpy as np
+import pandas as pd
+
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+
+
+
+
+data=pd.read_csv("employee_attrition_dataset.csv")
+data = data.drop("Employee_Name", axis=1)
+
+
+le = LabelEncoder()
+
+
+data["Gender"] = le.fit_transform(data["Gender"])
+data["Department"] = le.fit_transform(data["Department"])
+data["Designation"] = le.fit_transform(data["Designation"])
+data["Overtime"] = le.fit_transform(data["Overtime"])
+data["Promotion_Last_2_Years"] = le.fit_transform(data["Promotion_Last_2_Years"])
+# data = pd.get_dummies(data, columns=["City"])
+
+
+data["Attrition"] = le.fit_transform(data["Attrition"])
+# print(City)
+print(data.head(20))
+
+
+X = data[["Age", "Gender", "Department", "Designation","Years_of_Experience","Monthly_Salary","Job_Satisfaction","Working_Hours_Per_Day","Overtime","Distance_From_Home_km","Promotion_Last_2_Years"]].values.astype(float)
+y = data["Attrition"].values.astype(float)
+print(data.head())
+print(X)
+print(y)
+X = X / np.max(X, axis=0)
+y = y / np.max(y)
+print(X)
+print(y)
+def leakyrelu(h):
+    if h >= 0:
+        return h
+    else:
+        return 0.01 * h
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.1, random_state=42)
+
+
+
+
+w1 = [round(np.random.random(),2)] * 11
+w2 = [round(np.random.random(),2)] * 11
+b1 = round(np.random.random(),2)
+b2 = round(np.random.random(),2)
+b3 = round(np.random.random(),2)
+eta = 0.001
+epoch = 100
+v1 = round(np.random.random(),2)
+v2 = round(np.random.random(),2)
+
+
+for e in range(epoch):
+    mse = 0
+    for i in range(len(X_train)):
+        h1 = b1
+        h2 = b2
+
+
+        for j in range(len(X_train[i])):
+            h1 += w1[j] * X_train[i][j]
+            h2 += w2[j] * X_train[i][j]
+
+
+        a1 = leakyrelu(h1)
+        a2 = leakyrelu(h2)
+        out = v1 * a1 + v2 * a2 + b3
+        error = y_train[i] - out
+        mse += error ** 2
+        delta_0 = error
+        if h1 > 0:
+            d1 = 1
+        else:
+            d1 = 0.01
+
+
+        if h2 > 0:
+            d2 = 1
+        else:
+            d2 = 0.01
+        delta_h1 = delta_0 * v1 * d1
+        delta_h2 = delta_0 * v2 * d2
+        v1 = v1 + eta * delta_0 * a1
+        v2 = v2 + eta * delta_0 * a2
+        for j in range(11):
+            w1[j] = w1[j] + eta * delta_h1 * X_train[i][j]
+            w2[j] = w2[j] + eta * delta_h2 * X_train[i][j]
+        b1 = b1 + eta * delta_h1
+        b2 = b2 + eta * delta_h2
+        b3 = b3 + eta * delta_0
+    mse = mse / len(X_train)
+    print("Epoch:", e + 1, "MSE:", mse)
+
+
+print("Final MSE:", mse)
+print("Final weights",)
+
+
+
+
+pred = []
+for i in range(len(X_test)):
+    h1 = b1
+    h2 = b2
+    for j in range(len(X_test[i])):
+        h1 += w1[j] * X_test[i][j]
+        h2 += w2[j] * X_test[i][j]
+    a1 = leakyrelu(h1)
+    a2 = leakyrelu(h2)
+    out = v1 * a1 + v2 * a2 + b3
+    if out >= 0.5:
+        pred.append(1)
+    else:
+        pred.append(0)
+print("Predicted:", pred)
+print("Actual   :", y_test)
+correct=0
+for i in range(len(y_test)):
+    if pred[i]==y_test[i]:
+        correct+=1
+accuracy = correct/len(y_test)
+print("Accuracy:", accuracy)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+—-----------------------------------------------------------------------------------------------
+Single layer hopfield
+
+
+
+
+import numpy as np
+x = np.array([1, -1, -1, 1])
+
+
+n= len(x)
+W = np.outer(x, x)
+print(W)
+np.fill_diagonal(W, 0)
+print(W)
+test = np.array([1, -1, 1, 1])
+state = test.copy()
+
+
+for iteration in range(10):
+
+
+    for i in range(n):
+        net = np.dot(W[i],state)
+
+
+        if net > 0:
+            state[i] = 1
+        elif net == 0:
+            continue
+        else:
+            state[i] = -1
+
+
+print("\nStored Pattern:")
+print(x)
+
+
+print("\nRecalled Pattern:")
+print(state)
+
+
+if np.array_equal(x, state):
+    print("\nSuccessfully Recalled Stored Pattern")
+else:
+    print("\nRecall Failed")
+
+
+
+
+—-------------------------------------------------------------------
+
+
+Multi hopfield network
+
+
+state = test.copy()
+
+
+for iteration in range(10):
+
+
+    for i in range(n):
+        net = np.dot(state,-W[i]) + state[i]
+
+
+        if net > 0:
+            state[i] = 1
+        elif net == 0:
+            continue
+        else:
+            state[i] = -1
+
+
+print("\nStored Pattern:")
+print(x)
+
+
+print("\nRecalled Pattern:")
+print(state)
+
+
+if np.array_equal(x, state):
+    print("\nSuccessfully Recalled Stored Pattern")
+else:
+    print("\nRecall Failed")
+
+
+
+
+—-----------------------------------------------------------------------------------
+
+
+SOM
+
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import LabelEncoder, MinMaxScaler
+
+
+# ----------------------------------
+# Load Dataset
+# ----------------------------------
+data = pd.read_csv("som_network_intrusion_dataset_1000.csv")
+
+
+# Encode categorical columns
+encoder = LabelEncoder()
+
+
+categorical_cols = ["protocol_type", "flag"]
+
+
+for col in categorical_cols:
+    data[col] = encoder.fit_transform(data[col])
+
+
+# Normalize
+scaler = MinMaxScaler()
+X = scaler.fit_transform(data)
+
+
+# ----------------------------------
+# SOM Parameters
+# ----------------------------------
+rows = 10
+cols = 10
+input_len = X.shape[1]
+
+
+learning_rate = 0.5
+sigma = max(rows, cols) / 2
+
+
+epochs = 10
+
+
+# Random weight initialization
+weights = np.random.rand(rows, cols, input_len)
+
+
+# ----------------------------------
+# Euclidean Distance
+# ----------------------------------
+def euclidean_distance(x, w):
+    return np.sqrt(np.sum((x - w) ** 2))
+
+
+# ----------------------------------
+# Best Matching Unit (BMU)
+# ----------------------------------
+def find_bmu(sample):
+    min_dist = np.inf
+    bmu = (0, 0)
+
+
+    for i in range(rows):
+        for j in range(cols):
+            d = euclidean_distance(sample, weights[i, j])
+
+
+            if d < min_dist:
+                min_dist = d
+                bmu = (i, j)
+
+
+    return bmu
+
+
+# ----------------------------------
+# Gaussian Neighborhood Function
+# ----------------------------------
+def neighborhood(bmu_i, bmu_j, i, j, sigma):
+    dist = (bmu_i - i) ** 2 + (bmu_j - j) ** 2
+    return np.exp(-dist / (2 * sigma * sigma))
+
+
+# ----------------------------------
+# Training
+# ----------------------------------
+print("Training SOM...")
+
+
+for epoch in range(epochs):
+
+
+    print(f"Epoch {epoch + 1}/{epochs}")
+
+
+    np.random.shuffle(X)
+
+
+    lr = learning_rate * np.exp(-epoch / epochs)
+
+
+    sig = sigma * np.exp(-epoch / epochs)
+
+
+    for sample in X:
+
+
+        bmu_i, bmu_j = find_bmu(sample)
+
+
+        for i in range(rows):
+            for j in range(cols):
+
+
+                h = neighborhood(bmu_i, bmu_j, i, j, sig)
+
+
+                weights[i, j] += lr * h * (sample - weights[i, j])
+
+
+print("Training Complete!")
+
+
+# ----------------------------------
+# U-Matrix
+# ----------------------------------
+u_matrix = np.zeros((rows, cols))
+
+
+for i in range(rows):
+    for j in range(cols):
+
+
+        neighbors = []
+
+
+        if i > 0:
+            neighbors.append(weights[i-1, j])
+
+
+        if i < rows-1:
+            neighbors.append(weights[i+1, j])
+
+
+        if j > 0:
+            neighbors.append(weights[i, j-1])
+
+
+        if j < cols-1:
+            neighbors.append(weights[i, j+1])
+
+
+        if len(neighbors) > 0:
+            dist = 0
+
+
+            for n in neighbors:
+                dist += np.linalg.norm(weights[i, j] - n)
+
+
+            u_matrix[i, j] = dist / len(neighbors)
+
+
+# ----------------------------------
+# Plot SOM
+# ----------------------------------
+plt.figure(figsize=(8,8))
+plt.imshow(u_matrix, cmap='coolwarm')
+plt.colorbar(label="Distance")
+plt.title("Self Organizing Map (U-Matrix)")
+
+
+# Plot BMUs
+for sample in X:
+    x, y = find_bmu(sample)
+    plt.plot(y, x, 'ko', markersize=3)
+
+
+plt.show()
+
+
+# ----------------------------------
+# Print First 10 Winners
+# ----------------------------------
+print("\nWinning Neurons:")
+
+
+for i in range(10):
+    print(f"Sample {i+1} -> {find_bmu(X[i])}")
